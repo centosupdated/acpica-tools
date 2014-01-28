@@ -1,6 +1,6 @@
 Name:           acpica-tools
 Version:        20130823
-Release:        4%{?dist}
+Release:        6%{?dist}
 Summary:        ACPICA tools for the development and debug of ACPI tables
 
 Group:          Development/Languages
@@ -189,6 +189,12 @@ fi
 
 
 %changelog
+* Tue Jan 28 2014 Daniel Mach <dmach@redhat.com> - 20130823-6
+- Mass rebuild 2014-01-24
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 20130823-5
+- Mass rebuild 2013-12-27
+
 * Mon Oct 21 2013 Dean Nelson <dnelson@redhat.com> - 20130823-4
 - Fix the four issues identified by RPMdiff that were reported in RHBZ 1017311.
 
