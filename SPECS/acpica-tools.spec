@@ -1,6 +1,6 @@
 Name:           acpica-tools
-Version:        20130823
-Release:        6%{?dist}
+Version:        20140926
+Release:        1%{?dist}
 Summary:        ACPICA tools for the development and debug of ACPI tables
 
 Group:          Development/Languages
@@ -27,8 +27,10 @@ Patch0:         debian-big_endian.patch
 Patch1:         debian-unaligned.patch
 Patch2:         name-miscompare.patch
 Patch3:         aapits-linux.patch
-Patch4:         _FORTIFY_SOURCE-warning.patch
-Patch5:         type-punned-warning.patch
+Patch4:         asllookup-miscompare.patch
+Patch5:         aapits-makefile.patch
+Patch6:         re-enable-big-endian.patch
+Patch7:         aslts-makefile-def.patch
 
 BuildRequires:  bison patchutils flex
 
@@ -83,8 +85,10 @@ gzip -dc %{SOURCE1} | tar -x --strip-components=1 -f -
 %patch1 -p1 -b .debian-unaligned
 %patch2 -p1 -b .name-miscompare
 %patch3 -p1 -b .aapits-linux
-%patch4 -p1 -b ._FORTIFY_SOURCE-warning
-%patch5 -p1 -b .type-punned-warning
+%patch4 -p1 -b .asllookup-miscompare
+%patch5 -p1 -b .aapits-makefile
+%patch6 -p1 -b .re-enable-big-endian
+%patch7 -p1 -b .aslts-makefile-def
 
 cp -p %{SOURCE2} README
 cp -p %{SOURCE3} iasl.1
@@ -162,12 +166,12 @@ cd ..
 alternatives --install %{_bindir}/acpixtract acpixtract \
                        %{_bindir}/acpixtract-acpica 120 \
                --slave %{_mandir}/man1/acpixtract.1.gz acpixtract.1.gz \
-                       %{_mandir}/man1/acpixtract-acpica.1
+                       %{_mandir}/man1/acpixtract-acpica.1.gz
 
 alternatives --install %{_bindir}/acpidump acpidump \
                        %{_bindir}/acpidump-acpica 120 \
                --slave %{_mandir}/man1/acpidump.1.gz acpidump.1.gz \
-                       %{_mandir}/man1/acpidump-acpica.1
+                       %{_mandir}/man1/acpidump-acpica.1.gz
 
 
 %postun
@@ -189,6 +193,19 @@ fi
 
 
 %changelog
+* Mon Sep 29 2014 Dean Nelson <dnelson@redhat.com> - 20140926-1
+- Update to the latest upstream version of acpica as requested by RHBZ 967963.
+- Refresh existing patches and add new ones to enable a clean build.
+- Fix build failures that start before and finish after midnight.
+
+* Wed Aug 06 2014 Dean Nelson <dnelson@redhat.com> - 20130823-8
+- Fix run-misc-tests.sh script to properly set the number of BITS to 64 when run
+  on a ppc64le system as requested by RHBZ 1125471.
+
+* Wed Aug 06 2014 Dean Nelson <dnelson@redhat.com> - 20130823-7
+- Fix the dangling symlink issue for acpidump(1) and acpixtract(1) man pages
+  that was reported in RHBZ 1074681.
+
 * Tue Jan 28 2014 Daniel Mach <dmach@redhat.com> - 20130823-6
 - Mass rebuild 2014-01-24
 

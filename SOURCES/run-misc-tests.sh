@@ -21,12 +21,19 @@ $BINDIR/iasl -h
 m=`uname -m`
 case $m in
     s390x | \
+    *64le | \
     *64) BITS=64
          ;;
     *)   BITS=32
          ;;
 esac
-WHEN=`date +"%b %_d %Y"`
+
+# if a build starts before midnight, but ends after midnight, this
+# test can get confused.  grab the date from the iasl file we just
+# built so they match regardless.
+FDATE=`stat --format="%Y" $BINDIR/iasl | cut -d" " -f1`
+WHEN=`date --date="@$FDATE" +"%b %_d %Y"`
+
 sed -e "s/XXXXXXXXXXX/$WHEN/" \
     -e "s/YYYY/$BITS/" \
     -e "s/VVVVVVVV/$VERSION/" \
