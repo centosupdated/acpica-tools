@@ -47,12 +47,12 @@ parameters can be used.
 .PP
 .TP
 .B \-b
-Dump tables in binary format (versus the default human-readable form)
+Dump tables in binary format (versus the default human-readable form).
 
 .PP
 .TP
 .B \-h | \-?
-Display this help message
+Display this help message.
 
 .PP
 .TP
@@ -60,6 +60,11 @@ Display this help message
 Redirect output to a file.  This file can be used later by
 .B acpixtract
 to examine the contents of the ACPI tables.
+
+.PP
+.TP
+.B \-r <address>
+Dump tables from specified RSDP.
 
 .PP
 .TP
@@ -76,12 +81,20 @@ Print the version of this utility.
 .B \-z
 Verbose mode.
 
+.SH TABLE OPTIONS
 .PP
 .TP
 .B \-a <address>
 Get a table from a physical address (must be superuser and you must be
 careful which address you use -- dmesg will typically report the addresses
 for the various tables).
+
+.PP
+.TP
+.B \-c <on|off>
+Turn on/off customized table dumping. If turned on, tables are dumped
+from /sys/firmware/acpi/tables. If turned off, tables are dumped
+from /dev/mem. The default is on.
 
 .PP
 .TP
@@ -94,6 +107,16 @@ option).
 .TP
 .B \-n <signature>
 Get a table via it's name or signature (e.g., MADT or SSDT).
+
+.PP
+.TP
+.B \-x
+Do not use but dump XSDT.
+
+.PP
+.TP
+.B \-x \-x
+Do not use or dump XSDT.
 
 .SH SEE ALSO
 .B acpixtract(1)
