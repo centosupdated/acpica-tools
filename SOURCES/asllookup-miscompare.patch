@@ -1,23 +1,35 @@
 diff --git a/source/compiler/asllookup.c b/source/compiler/asllookup.c
-index 6114822..2da9f71 100644
+index fed35fd..cda5976 100644
 --- a/source/compiler/asllookup.c
 +++ b/source/compiler/asllookup.c
-@@ -119,6 +119,7 @@ LkIsObjectUsed (
- {
-     ACPI_NAMESPACE_NODE     *Node = ACPI_CAST_PTR (ACPI_NAMESPACE_NODE, ObjHandle);
-     ACPI_NAMESPACE_NODE     *Next;
-+    ACPI_NAME_UNION         tmp;
+@@ -122,6 +122,8 @@ LkIsObjectUsed (
+     ASL_METHOD_LOCAL        *MethodLocals;
+     ASL_METHOD_LOCAL        *MethodArgs;
+     UINT32                  i;
++    ACPI_NAME_UNION         NodeName;
++    ACPI_NAME_UNION         NextName;
  
  
-     /* Referenced flag is set during the namespace xref */
-@@ -162,8 +163,9 @@ LkIsObjectUsed (
+     if (Node->Type == ACPI_TYPE_METHOD)
+@@ -175,7 +177,8 @@ LkIsObjectUsed (
+                  * We ignore the predefined methods since often, not
+                  * all arguments are needed or used.
+                  */
+-                if ((Node->Name.Ascii[0] != '_') &&
++                ACPI_MOVE_32_TO_32(&NodeName.Ascii, Node->Name.Ascii);
++                if ((NodeName.Ascii[0] != '_') &&
+                     (!(MethodArgs[i].Flags & ASL_ARG_REFERENCED)))
+                 {
+                     sprintf (MsgBuffer, "Arg%u", i);
+@@ -228,8 +231,10 @@ LkIsObjectUsed (
               * Issue a remark even if it is a reserved name (starts
               * with an underscore).
               */
-+            ACPI_MOVE_32_TO_32(&tmp.Ascii, Next->Name.Ascii);
-             sprintf (MsgBuffer, "Name is within method [%4.4s]",
--                Next->Name.Ascii);
-+                tmp.Ascii);
++            ACPI_MOVE_32_TO_32(&NodeName.Ascii, Node->Name.Ascii);
++            ACPI_MOVE_32_TO_32(&NextName.Ascii, Next->Name.Ascii);
+             sprintf (MsgBuffer, "Name [%4.4s] is within a method [%4.4s]",
+-                Node->Name.Ascii, Next->Name.Ascii);
++                NodeName.Ascii, NextName.Ascii);
              AslError (ASL_REMARK, ASL_MSG_NOT_REFERENCED,
                  LkGetNameOp (Node->Op), MsgBuffer);
              return (AE_OK);

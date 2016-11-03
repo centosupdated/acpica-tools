@@ -1,6 +1,6 @@
 Name:           acpica-tools
-Version:        20150619
-Release:        3%{?dist}
+Version:        20160527
+Release:        1%{?dist}
 Summary:        ACPICA tools for the development and debug of ACPI tables
 
 Group:          Development/Languages
@@ -26,11 +26,9 @@ Source14:       COPYING
 Patch0:         debian-big_endian.patch
 Patch1:         debian-unaligned.patch
 Patch2:         name-miscompare.patch
-Patch3:         aapits-linux.patch
-Patch4:         asllookup-miscompare.patch
-Patch5:         re-enable-big-endian.patch
-Patch6:         cdacc71af1-acpica.patch
-Patch7:         50bde98a82-acpica.patch
+Patch3:         asllookup-miscompare.patch
+Patch4:         re-enable-big-endian.patch
+Patch5:         DSDT-too-long.patch
 
 BuildRequires:  bison patchutils flex
 
@@ -83,11 +81,9 @@ gzip -dc %{SOURCE1} | tar -x --strip-components=1 -f -
 %patch0 -p1 -b .debian-big_endian
 %patch1 -p1 -b .debian-unaligned
 %patch2 -p1 -b .name-miscompare
-%patch3 -p1 -b .aapits-linux
-%patch4 -p1 -b .asllookup-miscompare
-%patch5 -p1 -b .re-enable-big-endian
-%patch6 -p1 -b .cdacc71af1-acpica
-%patch7 -p1 -b .50bde98a82-acpica
+%patch3 -p1 -b .asllookup-miscompare
+%patch4 -p1 -b .re-enable-big-endian
+%patch5 -p1 -b .DSDT-too-long
 
 cp -p %{SOURCE2} README
 cp -p %{SOURCE3} iasl.1
@@ -104,172 +100,8 @@ cp -p %{SOURCE13} tests/run-misc-tests.sh
 chmod a+x tests/run-misc-tests.sh
 cp -p %{SOURCE14} COPYING
 
-# spurious write and executable permissions on a number of files in upstream
-chmod a-x changes.txt
-chmod a-x generate/lint/*
-chmod a-x generate/unix/*/Makefile
-chmod a-x generate/unix/Makefile*
-chmod a-x generate/unix/readme.txt
-chmod a-x Makefile
-chmod a-x source/common/*.c
-chmod a-x source/common/*.c.*
-chmod a-x source/compiler/*.c
-chmod a-x source/compiler/*.c.*
-chmod a-x source/compiler/*.h
-chmod a-x source/compiler/*.l
-chmod a-x source/compiler/*.txt
-chmod a-x source/compiler/*.y
-chmod a-x source/components/*/*.c
-chmod a-x source/components/*/*.c.*
-chmod a-x source/include/*.h
-chmod a-x source/include/*.h.*
-chmod a-x source/include/platform/*.h
-chmod a-x source/include/platform/*.h.*
-chmod a-x source/os_specific/service_layers/*.c
-chmod a-x source/tools/*/*.c
-chmod a-x source/tools/*/*.h
-chmod a-x tests/misc/*.asl
-chmod g-w tests/misc/*.??l
-chmod g-wx tests/templates/Makefile
-chmod g-w tests/templates/templates.sh
-chmod g-w tests/.cygwin
-chmod g-w tests/.setup
-chmod g-wx tests/aapits/AcpiApiTS.dsp
-chmod g-wx tests/aapits/*.c
-chmod g-wx tests/aapits/*.c.*
-chmod g-wx tests/aapits/*.h
-chmod g-wx tests/aapits/Makefile
-chmod g-wx tests/aapits/README
-chmod g-w,a-x tests/aapits/asl/*.asl
-chmod g-w,a-x tests/aapits/asl/Makefile
-chmod g-w,a-x tests/aapits/asl/README
-chmod g-w tests/aapits/bin/*
-chmod a-x tests/aapits/bin/0_WARNING.HTM
-chmod a-x tests/aapits/bin/PWD
-chmod a-x tests/aapits/bin/README
-chmod g-w,a-x tests/aapits/spec/*.txt
-chmod g-w,a-x tests/aapits/spec/*.xls
-chmod g-w,a-x tests/aapits/spec/README
-chmod g-w tests/aslts.sh
-chmod g-wx tests/aslts/HOW_TO_INSTALL
-chmod g-wx tests/aslts/HOW_TO_USE
-chmod g-wx tests/aslts/Makefile
-chmod g-wx tests/aslts/Makefile.def
-chmod g-wx tests/aslts/Makefile.switch
-chmod g-wx tests/aslts/NOTE
-chmod g-wx tests/aslts/README
-chmod g-wx tests/aslts/TESTS
-chmod g-wx tests/aslts/adm/BugState/ALLBUGS
-chmod g-wx tests/aslts/adm/BugState/ALLBUGS_DUP
-chmod g-wx tests/aslts/adm/BugState/BugList_AML_KB_SUM0
-chmod g-wx tests/aslts/adm/BugState/BugList_AML_LB_SUM0
-chmod g-wx tests/aslts/adm/BugState/README
-chmod g-wx tests/aslts/adm/BugState/ARX/*/BugList_AML_KB_SUM0
-chmod g-wx tests/aslts/adm/BugState/ARX/*/BugList_AML_LB_SUM0
-chmod g-w tests/aslts/bin/asltsdiffres
-chmod g-w tests/aslts/bin/asltsrun
-chmod g-w tests/aslts/bin/common
-chmod g-w tests/aslts/bin/diffproc
-chmod g-w tests/aslts/bin/Do
-chmod g-w tests/aslts/bin/settings
-chmod g-wx tests/aslts/bin/README
-chmod g-wx tests/aslts/bin/bugstate/bdemosconc
-chmod g-wx tests/aslts/bin/bugstate/bdemossum
-chmod g-wx tests/aslts/bin/bugstate/bdemostabs
-chmod g-wx tests/aslts/bin/bugstate/ERROR_OPCODES
-chmod g-wx tests/aslts/bin/bugstate/HOW_TO_USE
-chmod g-wx tests/aslts/bin/bugstate/parsebuglist
-chmod g-wx tests/aslts/doc/CurrentState
-chmod g-wx tests/aslts/doc/README
-chmod g-wx tests/aslts/doc/docs/ConversionRules
-chmod g-wx tests/aslts/doc/docs/ConversionTable
-chmod g-wx tests/aslts/doc/docs/TestOfOperands
-chmod g-wx tests/aslts/doc/plan/addition
-chmod g-wx tests/aslts/doc/plan/OperatorsHaveNoSeparateTests
-chmod g-wx tests/aslts/doc/plan/RemainingWork.htm
-chmod g-wx tests/aslts/doc/StoreCopyTestPrototype/*.asl
-chmod g-wx tests/aslts/src/Makefile
-chmod g-wx tests/aslts/src/README
-chmod g-wx tests/aslts/src/compilation/README
-chmod g-wx tests/aslts/src/compilation/collection/README
-chmod g-wx tests/aslts/src/compilation/collection/*.asl
-chmod g-wx tests/aslts/src/runtime/Makefile
-chmod g-wx tests/aslts/src/runtime/README
-chmod g-wx tests/aslts/src/runtime/cntl/README
-chmod g-wx tests/aslts/src/runtime/cntl/*.asl
-chmod g-wx tests/aslts/src/runtime/collections/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/Makefile.install
-chmod g-wx tests/aslts/src/runtime/collections/README
-chmod g-wx tests/aslts/src/runtime/collections/bdemo/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/bdemo/README
-chmod g-wx tests/aslts/src/runtime/collections/bdemo/ACPICA/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/bdemo/ACPICA/README
-chmod g-wx tests/aslts/src/runtime/collections/bdemo/ACPICA/0277_ACTION_REQUIRED/Info.txt
-chmod g-wx tests/aslts/src/runtime/collections/bdemo/ACPICA/bdemo/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/bdemo/ACPICA/bdemof/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/bdemo/ACPICA/*/ssdt.c
-chmod g-wx tests/aslts/src/runtime/collections/bdemo/ACPICA/*/*.asl
-chmod g-wx tests/aslts/src/runtime/collections/bdemo/ACPICA/0062_ASL_RUNTIME/old_test/*.asl
-chmod g-wx tests/aslts/src/runtime/collections/complex/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/complex/*/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/complex/*/tests/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/complex/*/tests/*/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/complex/README
-chmod g-wx tests/aslts/src/runtime/collections/complex/*/tests/SPEC
-chmod g-wx tests/aslts/src/runtime/collections/complex/*/*.asl
-chmod g-wx tests/aslts/src/runtime/collections/complex/*/common/*.asl
-chmod g-wx tests/aslts/src/runtime/collections/complex/*/tests/*/*.asl
-chmod g-wx tests/aslts/src/runtime/collections/exceptions/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/exceptions/*/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/exceptions/*/*/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/exceptions/README
-chmod g-wx tests/aslts/src/runtime/collections/exceptions/*/*.asl
-chmod g-wx tests/aslts/src/runtime/collections/exceptions/*/*/*.asl
-chmod g-wx tests/aslts/src/runtime/collections/FULL/FULL/MAIN.asl
-chmod g-wx tests/aslts/src/runtime/collections/functional/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/functional/*/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/functional/README
-chmod g-wx tests/aslts/src/runtime/collections/functional/*/SPEC
-chmod g-wx tests/aslts/src/runtime/collections/functional/reference/TABLES
-chmod g-wx tests/aslts/src/runtime/collections/functional/*/*.asl
-chmod g-wx tests/aslts/src/runtime/collections/functional/control/*/*.asl
-chmod g-wx tests/aslts/src/runtime/collections/Identity2MS/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/Identity2MS/abbu/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/Identity2MS/README
-chmod g-wx tests/aslts/src/runtime/collections/Identity2MS/abbu/SPEC
-chmod g-wx tests/aslts/src/runtime/collections/Identity2MS/abbu/ToDo.txt
-chmod g-wx tests/aslts/src/runtime/collections/Identity2MS/abbu/device/Info.txt
-chmod g-wx tests/aslts/src/runtime/collections/Identity2MS/abbu/UTILITY/*_WARNING.HTM
-chmod g-wx tests/aslts/src/runtime/collections/Identity2MS/abbu/UTILITY/AslCompiler.pdf
-chmod g-wx tests/aslts/src/runtime/collections/Identity2MS/abbu/UTILITY/DSDT.AML
-chmod g-wx tests/aslts/src/runtime/collections/Identity2MS/abbu/UTILITY/DSDT.dsl
-chmod g-wx tests/aslts/src/runtime/collections/Identity2MS/abbu/UTILITY/DSDT.TAB
-chmod g-wx tests/aslts/src/runtime/collections/Identity2MS/abbu/UTILITY/INSTALL.TXT
-chmod g-wx tests/aslts/src/runtime/collections/Identity2MS/abbu/*.asl
-chmod g-wx tests/aslts/src/runtime/collections/Identity2MS/abbu/*/*.asl
-chmod g-wx tests/aslts/src/runtime/collections/IMPL/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/IMPL/ACPICA/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/IMPL/ACPICA/tests/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/IMPL/ACPICA/tests/dynobj/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/IMPL/README
-chmod g-wx tests/aslts/src/runtime/collections/IMPL/ACPICA/README
-chmod g-wx tests/aslts/src/runtime/collections/IMPL/ACPICA/tests/README
-chmod g-wx tests/aslts/src/runtime/collections/IMPL/ACPICA/tests/dynobj/*.txt
-chmod g-wx tests/aslts/src/runtime/collections/IMPL/ACPICA/tests/dynobj/*.asl
-chmod g-wx tests/aslts/src/runtime/collections/mt/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/mt/mutex/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/mt/README
-chmod g-wx tests/aslts/src/runtime/collections/mt/mutex/SPEC
-chmod g-wx tests/aslts/src/runtime/collections/mt/mutex/*.asl
-chmod g-wx tests/aslts/src/runtime/collections/service/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/service/condbranches/Makefile
-chmod g-wx tests/aslts/src/runtime/collections/service/README
-chmod g-wx tests/aslts/src/runtime/collections/service/condbranches/*.asl
-chmod g-wx tests/aslts/src/runtime/collections/TMP/level/MAIN.asl
-chmod g-wx tests/aslts/src/runtime/common/README
-chmod g-wx tests/aslts/src/runtime/common/*.asl
-chmod g-wx tests/aslts/src/runtime/common/conversion/*.asl
-chmod g-wx tests/aslts/src/runtime/common/TCI/tcicmd.asl
+# remove spurious group write permissions from all files in tests directory
+chmod -R g-w tests/
 
 
 %build
@@ -297,16 +129,6 @@ cd tests
 # ASL tests
 ./aslts.sh                         # relies on non-zero exit
 [ $? -eq 0 ] || exit 1
-
-# API tests
-cd aapits
-make
-cd asl
-ASL=%{buildroot}%{_bindir}/iasl make
-cd ../bin
-./aapitsrun
-[ $? -eq 0 ] || exit 1
-cd ../..
 
 # misc tests
 ./run-misc-tests.sh %{buildroot}%{_bindir} %{version}
@@ -355,6 +177,10 @@ fi
 
 
 %changelog
+* Tue Jun 14 2016 Dean Nelson <dnelson@redhat.com> - 20160527-1
+- Update to the latest upstream version of acpica as requested by RHBZ 1278038.
+- Refresh existing patches and add/delete ones to enable a clean build.
+
 * Wed Jul 15 2015 Dean Nelson <dnelson@redhat.com> - 20150619-3
 - Remove acpitests-unix-%{version} directory from the build because it was a
   mistake that it was present and it complicated the fixing of the file

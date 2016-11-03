@@ -3,10 +3,10 @@ Re-enable use of these tools on big-endian machines.
 Al Stone <ahs3@redhat.com>
 
 diff --git a/source/compiler/aslmain.c b/source/compiler/aslmain.c
-index 447b8cb..d8ada2c 100644
+index 064e790..c4cd451 100644
 --- a/source/compiler/aslmain.c
 +++ b/source/compiler/aslmain.c
-@@ -336,18 +336,6 @@ main (
+@@ -318,18 +318,6 @@ main (
      int                     ReturnStatus = 0;
  
  
@@ -15,7 +15,7 @@ index 447b8cb..d8ada2c 100644
 -     * be little-endian, and support for big-endian machines needs to
 -     * be implemented.
 -     */
--    if (AcpiIsBigEndianMachine ())
+-    if (UtIsBigEndianMachine ())
 -    {
 -        fprintf (stderr,
 -            "iASL is not currently supported on big-endian machines.\n");

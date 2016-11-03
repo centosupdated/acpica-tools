@@ -5,10 +5,10 @@ the characters were re-ordered incorrectly, mismatching the assumptions
 made in the remainder of the function.
 
 diff --git a/source/compiler/aslanalyze.c b/source/compiler/aslanalyze.c
-index 705cccf..dc8ae87 100644
+index bf5b37c..11eef08 100644
 --- a/source/compiler/aslanalyze.c
 +++ b/source/compiler/aslanalyze.c
-@@ -445,7 +445,7 @@ ApCheckForGpeNameConflict (
+@@ -461,7 +461,7 @@ ApCheckForGpeNameConflict (
  
      /* Need a null-terminated string version of NameSeg */
  
@@ -17,7 +17,7 @@ index 705cccf..dc8ae87 100644
      Name[ACPI_NAME_SIZE] = 0;
  
      /*
-@@ -472,7 +472,7 @@ ApCheckForGpeNameConflict (
+@@ -488,7 +488,7 @@ ApCheckForGpeNameConflict (
       * We are now sure we have an _Lxx or _Exx.
       * Create the target name that would cause collision (Flip E/L)
       */

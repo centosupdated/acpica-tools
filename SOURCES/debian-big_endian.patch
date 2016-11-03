@@ -1,8 +1,8 @@
 diff --git a/source/compiler/aslcodegen.c b/source/compiler/aslcodegen.c
-index dc8b7d5..09c2910 100644
+index 30e7984..89433b9 100644
 --- a/source/compiler/aslcodegen.c
 +++ b/source/compiler/aslcodegen.c
-@@ -249,16 +249,12 @@ CgWriteAmlOpcode (
+@@ -243,16 +243,12 @@ CgWriteAmlOpcode (
      ACPI_PARSE_OBJECT       *Op)
  {
      UINT8                   PkgLenFirstByte;
@@ -25,7 +25,7 @@ index dc8b7d5..09c2910 100644
  
      /* We expect some DEFAULT_ARGs, just ignore them */
  
-@@ -281,51 +277,52 @@ CgWriteAmlOpcode (
+@@ -276,51 +272,52 @@ CgWriteAmlOpcode (
  
          /* Special opcodes for within a field definition */
  
@@ -89,7 +89,7 @@ index dc8b7d5..09c2910 100644
          break;
      }
  
-@@ -336,8 +333,8 @@ CgWriteAmlOpcode (
+@@ -331,8 +328,8 @@ CgWriteAmlOpcode (
          if (Op->Asl.AmlPkgLenBytes == 1)
          {
              /* Simplest case -- no bytes to follow, just write the count */
@@ -100,7 +100,7 @@ index dc8b7d5..09c2910 100644
          }
          else if (Op->Asl.AmlPkgLenBytes != 0)
          {
-@@ -347,7 +344,7 @@ CgWriteAmlOpcode (
+@@ -342,7 +339,7 @@ CgWriteAmlOpcode (
               */
              PkgLenFirstByte = (UINT8)
                  (((UINT32) (Op->Asl.AmlPkgLenBytes - 1) << 6) |
@@ -109,15 +109,17 @@ index dc8b7d5..09c2910 100644
  
              CgLocalWriteAmlData (Op, &PkgLenFirstByte, 1);
  
-@@ -355,37 +352,44 @@ CgWriteAmlOpcode (
+@@ -350,39 +347,47 @@ CgWriteAmlOpcode (
               * Shift the length over by the 4 bits we just stuffed
               * in the first byte
               */
 -            PkgLen.Len >>= 4;
 +            PkgLen >>= 4;
  
-             /* Now we can write the remaining bytes - either 1, 2, or 3 bytes */
--
+             /*
+              * Now we can write the remaining bytes -
+              * either 1, 2, or 3 bytes
+              */
 -            for (i = 0; i < (UINT32) (Op->Asl.AmlPkgLenBytes - 1); i++)
 +            Byte = ACPI_LOBYTE(PkgLen);
 +            CgLocalWriteAmlData (Op, &Byte, 1);
@@ -167,7 +169,7 @@ index dc8b7d5..09c2910 100644
          break;
  
      case AML_STRING_OP:
-@@ -419,6 +423,7 @@ CgWriteTableHeader (
+@@ -416,6 +421,7 @@ CgWriteTableHeader (
      ACPI_PARSE_OBJECT       *Op)
  {
      ACPI_PARSE_OBJECT       *Child;
@@ -175,7 +177,7 @@ index dc8b7d5..09c2910 100644
  
  
      /* AML filename */
-@@ -455,7 +460,7 @@ CgWriteTableHeader (
+@@ -452,7 +458,7 @@ CgWriteTableHeader (
      /* OEM Revision */
  
      Child = Child->Asl.Next;
@@ -184,7 +186,7 @@ index dc8b7d5..09c2910 100644
  
      /* Compiler ID */
  
-@@ -463,11 +468,12 @@ CgWriteTableHeader (
+@@ -460,12 +466,14 @@ CgWriteTableHeader (
  
      /* Compiler version */
  
@@ -194,12 +196,14 @@ index dc8b7d5..09c2910 100644
  
      /* Table length. Checksum zero for now, will rewrite later */
  
--    TableHeader.Length   = Gbl_TableLength;
-+    ACPI_MOVE_32_TO_32(&TableHeader.Length, &Gbl_TableLength);
+-    TableHeader.Length = sizeof (ACPI_TABLE_HEADER) +
++    DWord = sizeof (ACPI_TABLE_HEADER) +
+         Op->Asl.AmlSubtreeLength;
++    ACPI_MOVE_32_TO_32(&TableHeader.Length, &DWord);
      TableHeader.Checksum = 0;
  
-     CgLocalWriteAmlData (Op, &TableHeader, sizeof (ACPI_TABLE_HEADER));
-@@ -531,7 +537,10 @@ CgWriteNode (
+     Op->Asl.FinalAmlOffset = ftell (Gbl_Files[ASL_FILE_AML_OUTPUT].Handle);
+@@ -578,7 +586,10 @@ CgWriteNode (
      ACPI_PARSE_OBJECT       *Op)
  {
      ASL_RESOURCE_NODE       *Rnode;
@@ -211,7 +215,7 @@ index dc8b7d5..09c2910 100644
  
      /* Always check for DEFAULT_ARG and other "Noop" nodes */
      /* TBD: this may not be the best place for this check */
-@@ -549,13 +558,24 @@ CgWriteNode (
+@@ -601,13 +612,24 @@ CgWriteNode (
      switch (Op->Asl.AmlOpcode)
      {
      case AML_RAW_DATA_BYTE:
@@ -240,10 +244,10 @@ index dc8b7d5..09c2910 100644
      case AML_RAW_DATA_BUFFER:
  
 diff --git a/source/compiler/aslopcodes.c b/source/compiler/aslopcodes.c
-index fa3d1fc..916145a 100644
+index de9ffe1..81f4ad3 100644
 --- a/source/compiler/aslopcodes.c
 +++ b/source/compiler/aslopcodes.c
-@@ -531,6 +531,7 @@ OpcDoUnicode (
+@@ -481,6 +481,7 @@ OpcDoUnicode (
      UINT32                  i;
      UINT8                   *AsciiString;
      UINT16                  *UnicodeString;
@@ -251,7 +255,7 @@ index fa3d1fc..916145a 100644
      ACPI_PARSE_OBJECT       *BufferLengthOp;
  
  
-@@ -557,7 +558,8 @@ OpcDoUnicode (
+@@ -507,7 +508,8 @@ OpcDoUnicode (
  
      for (i = 0; i < Count; i++)
      {
@@ -262,10 +266,10 @@ index fa3d1fc..916145a 100644
  
      /*
 diff --git a/source/compiler/aslrestype1.c b/source/compiler/aslrestype1.c
-index 92c8730..68a1b76 100644
+index 4bd9059..e61fa85 100644
 --- a/source/compiler/aslrestype1.c
 +++ b/source/compiler/aslrestype1.c
-@@ -142,6 +142,11 @@ RsDoMemory24Descriptor (
+@@ -141,6 +141,11 @@ RsDoMemory24Descriptor (
      ACPI_PARSE_OBJECT       *MaxOp = NULL;
      ACPI_PARSE_OBJECT       *LengthOp = NULL;
      ASL_RESOURCE_NODE       *Rnode;
@@ -277,17 +281,17 @@ index 92c8730..68a1b76 100644
      UINT32                  CurrentByteOffset;
      UINT32                  i;
  
-@@ -152,7 +157,8 @@ RsDoMemory24Descriptor (
+@@ -151,7 +156,8 @@ RsDoMemory24Descriptor (
  
      Descriptor = Rnode->Buffer;
-     Descriptor->Memory24.DescriptorType  = ACPI_RESOURCE_NAME_MEMORY24;
+     Descriptor->Memory24.DescriptorType = ACPI_RESOURCE_NAME_MEMORY24;
 -    Descriptor->Memory24.ResourceLength = 9;
 +    ResourceLength = 9;
 +    ACPI_MOVE_16_TO_16(&Descriptor->Memory24.ResourceLength, &ResourceLength);
  
      /* Process all child initialization nodes */
  
-@@ -169,7 +175,7 @@ RsDoMemory24Descriptor (
+@@ -168,7 +174,7 @@ RsDoMemory24Descriptor (
  
          case 1: /* Min Address */
  
@@ -296,7 +300,7 @@ index 92c8730..68a1b76 100644
              RsCreateWordField (InitializerOp, ACPI_RESTAG_MINADDR,
                  CurrentByteOffset + ASL_RESDESC_OFFSET (Memory24.Minimum));
              MinOp = InitializerOp;
-@@ -177,7 +183,7 @@ RsDoMemory24Descriptor (
+@@ -176,7 +182,7 @@ RsDoMemory24Descriptor (
  
          case 2: /* Max Address */
  
@@ -305,7 +309,7 @@ index 92c8730..68a1b76 100644
              RsCreateWordField (InitializerOp, ACPI_RESTAG_MAXADDR,
                  CurrentByteOffset + ASL_RESDESC_OFFSET (Memory24.Maximum));
              MaxOp = InitializerOp;
-@@ -185,14 +191,14 @@ RsDoMemory24Descriptor (
+@@ -184,14 +190,14 @@ RsDoMemory24Descriptor (
  
          case 3: /* Alignment */
  
@@ -322,7 +326,7 @@ index 92c8730..68a1b76 100644
              RsCreateWordField (InitializerOp, ACPI_RESTAG_LENGTH,
                  CurrentByteOffset + ASL_RESDESC_OFFSET (Memory24.AddressLength));
              LengthOp = InitializerOp;
-@@ -215,12 +221,17 @@ RsDoMemory24Descriptor (
+@@ -214,12 +220,17 @@ RsDoMemory24Descriptor (
      /* Validate the Min/Max/Len/Align values (Alignment==0 means 64K) */
  
      RsSmallAddressCheck (ACPI_RESOURCE_NAME_MEMORY24,
@@ -344,7 +348,7 @@ index 92c8730..68a1b76 100644
      return (Rnode);
  }
  
-@@ -248,6 +259,11 @@ RsDoMemory32Descriptor (
+@@ -247,6 +258,11 @@ RsDoMemory32Descriptor (
      ACPI_PARSE_OBJECT       *LengthOp = NULL;
      ACPI_PARSE_OBJECT       *AlignOp = NULL;
      ASL_RESOURCE_NODE       *Rnode;
@@ -356,17 +360,17 @@ index 92c8730..68a1b76 100644
      UINT32                  CurrentByteOffset;
      UINT32                  i;
  
-@@ -258,7 +274,8 @@ RsDoMemory32Descriptor (
+@@ -257,7 +273,8 @@ RsDoMemory32Descriptor (
  
      Descriptor = Rnode->Buffer;
-     Descriptor->Memory32.DescriptorType  = ACPI_RESOURCE_NAME_MEMORY32;
+     Descriptor->Memory32.DescriptorType = ACPI_RESOURCE_NAME_MEMORY32;
 -    Descriptor->Memory32.ResourceLength = 17;
 +    ResourceLength = 17;
 +    ACPI_MOVE_16_TO_16(&Descriptor->Memory32.ResourceLength, &ResourceLength);
  
      /* Process all child initialization nodes */
  
-@@ -275,7 +292,7 @@ RsDoMemory32Descriptor (
+@@ -274,7 +291,7 @@ RsDoMemory32Descriptor (
  
          case 1:  /* Min Address */
  
@@ -375,7 +379,7 @@ index 92c8730..68a1b76 100644
              RsCreateDwordField (InitializerOp, ACPI_RESTAG_MINADDR,
                  CurrentByteOffset + ASL_RESDESC_OFFSET (Memory32.Minimum));
              MinOp = InitializerOp;
-@@ -283,7 +300,7 @@ RsDoMemory32Descriptor (
+@@ -282,7 +299,7 @@ RsDoMemory32Descriptor (
  
          case 2: /* Max Address */
  
@@ -384,7 +388,7 @@ index 92c8730..68a1b76 100644
              RsCreateDwordField (InitializerOp, ACPI_RESTAG_MAXADDR,
                  CurrentByteOffset + ASL_RESDESC_OFFSET (Memory32.Maximum));
              MaxOp = InitializerOp;
-@@ -291,7 +308,7 @@ RsDoMemory32Descriptor (
+@@ -290,7 +307,7 @@ RsDoMemory32Descriptor (
  
          case 3: /* Alignment */
  
@@ -393,7 +397,7 @@ index 92c8730..68a1b76 100644
              RsCreateDwordField (InitializerOp, ACPI_RESTAG_ALIGNMENT,
                  CurrentByteOffset + ASL_RESDESC_OFFSET (Memory32.Alignment));
              AlignOp = InitializerOp;
-@@ -299,7 +316,7 @@ RsDoMemory32Descriptor (
+@@ -298,7 +315,7 @@ RsDoMemory32Descriptor (
  
          case 4: /* Length */
  
@@ -402,7 +406,7 @@ index 92c8730..68a1b76 100644
              RsCreateDwordField (InitializerOp, ACPI_RESTAG_LENGTH,
                  CurrentByteOffset + ASL_RESDESC_OFFSET (Memory32.AddressLength));
              LengthOp = InitializerOp;
-@@ -322,12 +339,17 @@ RsDoMemory32Descriptor (
+@@ -321,12 +338,17 @@ RsDoMemory32Descriptor (
      /* Validate the Min/Max/Len/Align values */
  
      RsSmallAddressCheck (ACPI_RESOURCE_NAME_MEMORY32,
@@ -424,7 +428,7 @@ index 92c8730..68a1b76 100644
      return (Rnode);
  }
  
-@@ -351,6 +373,7 @@ RsDoMemory32FixedDescriptor (
+@@ -350,6 +372,7 @@ RsDoMemory32FixedDescriptor (
      AML_RESOURCE            *Descriptor;
      ACPI_PARSE_OBJECT       *InitializerOp;
      ASL_RESOURCE_NODE       *Rnode;
@@ -432,17 +436,17 @@ index 92c8730..68a1b76 100644
      UINT32                  CurrentByteOffset;
      UINT32                  i;
  
-@@ -361,7 +384,8 @@ RsDoMemory32FixedDescriptor (
+@@ -360,7 +383,8 @@ RsDoMemory32FixedDescriptor (
  
      Descriptor = Rnode->Buffer;
-     Descriptor->FixedMemory32.DescriptorType  = ACPI_RESOURCE_NAME_FIXED_MEMORY32;
+     Descriptor->FixedMemory32.DescriptorType = ACPI_RESOURCE_NAME_FIXED_MEMORY32;
 -    Descriptor->FixedMemory32.ResourceLength = 9;
 +    ResourceLength = 9;
 +    ACPI_MOVE_16_TO_16(&Descriptor->FixedMemory32.ResourceLength, &ResourceLength);
  
      /* Process all child initialization nodes */
  
-@@ -378,14 +402,16 @@ RsDoMemory32FixedDescriptor (
+@@ -377,14 +401,16 @@ RsDoMemory32FixedDescriptor (
  
          case 1: /* Address */
  
@@ -462,7 +466,7 @@ index 92c8730..68a1b76 100644
                  CurrentByteOffset + ASL_RESDESC_OFFSET (FixedMemory32.AddressLength));
              break;
 diff --git a/source/compiler/aslrestype1i.c b/source/compiler/aslrestype1i.c
-index 7acdbbc..d24fe5a 100644
+index 0f38e40..26fa7ea 100644
 --- a/source/compiler/aslrestype1i.c
 +++ b/source/compiler/aslrestype1i.c
 @@ -197,6 +197,8 @@ RsDoFixedDmaDescriptor (
@@ -602,7 +606,7 @@ index 7acdbbc..d24fe5a 100644
      return (Rnode);
  }
 diff --git a/source/compiler/aslrestype2.c b/source/compiler/aslrestype2.c
-index 45bbe23..3894f09 100644
+index b75c118..37dd91b 100644
 --- a/source/compiler/aslrestype2.c
 +++ b/source/compiler/aslrestype2.c
 @@ -75,6 +75,7 @@ RsDoGeneralRegisterDescriptor (
@@ -634,7 +638,7 @@ index 45bbe23..3894f09 100644
              RsCreateQwordField (InitializerOp, ACPI_RESTAG_ADDRESS,
                  CurrentByteOffset + ASL_RESDESC_OFFSET (GenericReg.Address));
              break;
-@@ -171,6 +175,7 @@ RsDoInterruptDescriptor (
+@@ -172,6 +176,7 @@ RsDoInterruptDescriptor (
      AML_RESOURCE            *Rover = NULL;
      ACPI_PARSE_OBJECT       *InitializerOp;
      ASL_RESOURCE_NODE       *Rnode;
@@ -642,7 +646,7 @@ index 45bbe23..3894f09 100644
      UINT16                  StringLength = 0;
      UINT32                  OptionIndex = 0;
      UINT32                  CurrentByteOffset;
-@@ -219,7 +224,7 @@ RsDoInterruptDescriptor (
+@@ -220,7 +225,7 @@ RsDoInterruptDescriptor (
       * Initial descriptor length -- may be enlarged if there are
       * optional fields present
       */
@@ -651,7 +655,7 @@ index 45bbe23..3894f09 100644
      Descriptor->ExtendedIrq.InterruptCount  = 0;
  
      Rover = ACPI_CAST_PTR (AML_RESOURCE,
-@@ -327,10 +332,11 @@ RsDoInterruptDescriptor (
+@@ -328,10 +333,11 @@ RsDoInterruptDescriptor (
  
              /* Save the integer and move pointer to the next one */
  
@@ -665,7 +669,7 @@ index 45bbe23..3894f09 100644
  
              /* Case 7: First interrupt number in list */
  
-@@ -366,7 +372,7 @@ RsDoInterruptDescriptor (
+@@ -367,7 +373,7 @@ RsDoInterruptDescriptor (
      {
          Rover->ByteItem = ResSourceIndex;
          Rover = ACPI_ADD_PTR (AML_RESOURCE, &(Rover->ByteItem), 1);
@@ -674,7 +678,7 @@ index 45bbe23..3894f09 100644
      }
  
      /* Add optional ResSource string if present */
-@@ -378,13 +384,14 @@ RsDoInterruptDescriptor (
+@@ -379,14 +385,15 @@ RsDoInterruptDescriptor (
          Rover = ACPI_ADD_PTR (
                      AML_RESOURCE, &(Rover->ByteItem), StringLength);
  
@@ -683,25 +687,26 @@ index 45bbe23..3894f09 100644
 +        ResourceLength = (UINT16) (ResourceLength + StringLength);
      }
  
-     Rnode->BufferLength = (ASL_RESDESC_OFFSET (ExtendedIrq.Interrupts[0]) -
-                            ASL_RESDESC_OFFSET (ExtendedIrq.DescriptorType))
-                            + OptionIndex + StringLength;
+     Rnode->BufferLength =
+         (ASL_RESDESC_OFFSET (ExtendedIrq.Interrupts[0]) -
+         ASL_RESDESC_OFFSET (ExtendedIrq.DescriptorType))
+         + OptionIndex + StringLength;
 +    ACPI_MOVE_16_TO_16(&Descriptor->ExtendedIrq.ResourceLength,
 +		    &ResourceLength);
      return (Rnode);
  }
  
-@@ -432,7 +439,7 @@ RsDoVendorLargeDescriptor (
+@@ -434,7 +441,7 @@ RsDoVendorLargeDescriptor (
  
      Descriptor = Rnode->Buffer;
-     Descriptor->VendorLarge.DescriptorType  = ACPI_RESOURCE_NAME_VENDOR_LARGE;
+     Descriptor->VendorLarge.DescriptorType = ACPI_RESOURCE_NAME_VENDOR_LARGE;
 -    Descriptor->VendorLarge.ResourceLength = (UINT16) i;
 +    ACPI_MOVE_32_TO_16(&Descriptor->VendorLarge.ResourceLength, &i);
  
      /* Point to end-of-descriptor for vendor data */
  
 diff --git a/source/compiler/aslrestype2d.c b/source/compiler/aslrestype2d.c
-index c814f8c..75984b5 100644
+index c7841b0..9a782c5 100644
 --- a/source/compiler/aslrestype2d.c
 +++ b/source/compiler/aslrestype2d.c
 @@ -79,7 +79,13 @@ RsDoDwordIoDescriptor (
@@ -1060,7 +1065,7 @@ index c814f8c..75984b5 100644
          OptionIndex + StringLength;
      return (Rnode);
 diff --git a/source/compiler/aslrestype2e.c b/source/compiler/aslrestype2e.c
-index 07b7255..76ead49 100644
+index aa17a75..61abdd3 100644
 --- a/source/compiler/aslrestype2e.c
 +++ b/source/compiler/aslrestype2e.c
 @@ -78,6 +78,13 @@ RsDoExtendedIoDescriptor (
@@ -1078,10 +1083,10 @@ index 07b7255..76ead49 100644
      UINT32                  i;
  
 @@ -94,9 +101,10 @@ RsDoExtendedIoDescriptor (
-     Descriptor->ExtAddress64.ResourceType    = ACPI_ADDRESS_TYPE_IO_RANGE;
-     Descriptor->ExtAddress64.RevisionID      = AML_RESOURCE_EXTENDED_ADDRESS_REVISION;
+     Descriptor->ExtAddress64.ResourceType = ACPI_ADDRESS_TYPE_IO_RANGE;
+     Descriptor->ExtAddress64.RevisionID = AML_RESOURCE_EXTENDED_ADDRESS_REVISION;
  
--    Descriptor->ExtAddress64.ResourceLength  = (UINT16)
+-    Descriptor->ExtAddress64.ResourceLength = (UINT16)
 -        (sizeof (AML_RESOURCE_EXTENDED_ADDRESS64) -
 +    ResourceLength  = (UINT16) (sizeof (AML_RESOURCE_EXTENDED_ADDRESS64) -
           sizeof (AML_RESOURCE_LARGE_HEADER));
@@ -1183,10 +1188,10 @@ index 07b7255..76ead49 100644
      UINT32                  i;
  
 @@ -267,9 +289,10 @@ RsDoExtendedMemoryDescriptor (
-     Descriptor->ExtAddress64.ResourceType    = ACPI_ADDRESS_TYPE_MEMORY_RANGE;
-     Descriptor->ExtAddress64.RevisionID      = AML_RESOURCE_EXTENDED_ADDRESS_REVISION;
+     Descriptor->ExtAddress64.ResourceType = ACPI_ADDRESS_TYPE_MEMORY_RANGE;
+     Descriptor->ExtAddress64.RevisionID = AML_RESOURCE_EXTENDED_ADDRESS_REVISION;
  
--    Descriptor->ExtAddress64.ResourceLength  = (UINT16)
+-    Descriptor->ExtAddress64.ResourceLength = (UINT16)
 -        (sizeof (AML_RESOURCE_EXTENDED_ADDRESS64) -
 +    ResourceLength  = (UINT16) (sizeof (AML_RESOURCE_EXTENDED_ADDRESS64) -
           sizeof (AML_RESOURCE_LARGE_HEADER));
@@ -1288,10 +1293,10 @@ index 07b7255..76ead49 100644
      UINT32                  i;
  
 @@ -447,9 +484,10 @@ RsDoExtendedSpaceDescriptor (
-     Descriptor->ExtAddress64.DescriptorType  = ACPI_RESOURCE_NAME_EXTENDED_ADDRESS64;
-     Descriptor->ExtAddress64.RevisionID      = AML_RESOURCE_EXTENDED_ADDRESS_REVISION;
+     Descriptor->ExtAddress64.DescriptorType = ACPI_RESOURCE_NAME_EXTENDED_ADDRESS64;
+     Descriptor->ExtAddress64.RevisionID = AML_RESOURCE_EXTENDED_ADDRESS_REVISION;
  
--    Descriptor->ExtAddress64.ResourceLength  = (UINT16)
+-    Descriptor->ExtAddress64.ResourceLength = (UINT16)
 -        (sizeof (AML_RESOURCE_EXTENDED_ADDRESS64) -
 +    ResourceLength  = (UINT16) (sizeof (AML_RESOURCE_EXTENDED_ADDRESS64) -
           sizeof (AML_RESOURCE_LARGE_HEADER));
@@ -1379,7 +1384,7 @@ index 07b7255..76ead49 100644
          StringLength;
      return (Rnode);
 diff --git a/source/compiler/aslrestype2q.c b/source/compiler/aslrestype2q.c
-index 6db3815..27b6c8f 100644
+index c8d8cab..d738ca4 100644
 --- a/source/compiler/aslrestype2q.c
 +++ b/source/compiler/aslrestype2q.c
 @@ -80,7 +80,13 @@ RsDoQwordIoDescriptor (
@@ -1721,7 +1726,7 @@ index 6db3815..27b6c8f 100644
          OptionIndex + StringLength;
      return (Rnode);
 diff --git a/source/compiler/aslrestype2s.c b/source/compiler/aslrestype2s.c
-index 9fe03b7..83fdab9 100644
+index fcd8e23..b7394b7 100644
 --- a/source/compiler/aslrestype2s.c
 +++ b/source/compiler/aslrestype2s.c
 @@ -290,6 +290,9 @@ RsDoGpioIntDescriptor (
@@ -1734,7 +1739,7 @@ index 9fe03b7..83fdab9 100644
      UINT32                  CurrentByteOffset;
      UINT32                  PinCount = 0;
      UINT32                  i;
-@@ -349,21 +352,21 @@ RsDoGpioIntDescriptor (
+@@ -346,21 +349,21 @@ RsDoGpioIntDescriptor (
          {
          case 0: /* Interrupt Mode - edge/level [Flag] (_MOD) */
  
@@ -1759,7 +1764,7 @@ index 9fe03b7..83fdab9 100644
              RsCreateMultiBitField (InitializerOp, ACPI_RESTAG_INTERRUPTSHARE,
                  CurrentByteOffset + ASL_RESDESC_OFFSET (Gpio.IntFlags), 3, 2);
              break;
-@@ -377,7 +380,7 @@ RsDoGpioIntDescriptor (
+@@ -374,7 +377,7 @@ RsDoGpioIntDescriptor (
  
          case 4: /* Debounce Timeout [WORD] (_DBT) */
  
@@ -1768,7 +1773,7 @@ index 9fe03b7..83fdab9 100644
              RsCreateWordField (InitializerOp, ACPI_RESTAG_DEBOUNCETIME,
                  CurrentByteOffset + ASL_RESDESC_OFFSET (Gpio.DebounceTimeout));
              break;
-@@ -403,7 +406,7 @@ RsDoGpioIntDescriptor (
+@@ -401,7 +404,7 @@ RsDoGpioIntDescriptor (
  
          case 7: /* Resource Usage (consumer/producer) */
  
@@ -1777,7 +1782,7 @@ index 9fe03b7..83fdab9 100644
              break;
  
          case 8: /* Resource Tag (Descriptor Name) */
-@@ -468,6 +471,10 @@ RsDoGpioIntDescriptor (
+@@ -466,6 +469,10 @@ RsDoGpioIntDescriptor (
          InitializerOp = RsCompleteNodeAndGetNext (InitializerOp);
      }
  
@@ -1785,10 +1790,10 @@ index 9fe03b7..83fdab9 100644
 +    ACPI_MOVE_16_TO_16(&Descriptor->Gpio.DebounceTimeout, &DebounceTimeout);
 +    ACPI_MOVE_16_TO_16(&Descriptor->Gpio.Flags, &Flags);
 +
-     MpSaveGpioInfo (Info->MappingOp, Descriptor, PinCount, PinList, ResourceSource);
+     MpSaveGpioInfo (Info->MappingOp, Descriptor,
+         PinCount, PinList, ResourceSource);
      return (Rnode);
- }
-@@ -500,6 +507,10 @@ RsDoGpioIoDescriptor (
+@@ -499,6 +506,10 @@ RsDoGpioIoDescriptor (
      UINT16                  VendorLength;
      UINT16                  InterruptLength;
      UINT16                  DescriptorSize;
@@ -1799,7 +1804,7 @@ index 9fe03b7..83fdab9 100644
      UINT32                  CurrentByteOffset;
      UINT32                  PinCount = 0;
      UINT32                  i;
-@@ -560,7 +571,7 @@ RsDoGpioIoDescriptor (
+@@ -555,7 +566,7 @@ RsDoGpioIoDescriptor (
          {
          case 0: /* Share Type [Flags] (_SHR) */
  
@@ -1808,7 +1813,7 @@ index 9fe03b7..83fdab9 100644
              RsCreateBitField (InitializerOp, ACPI_RESTAG_INTERRUPTSHARE,
                  CurrentByteOffset + ASL_RESDESC_OFFSET (Gpio.IntFlags), 3);
              break;
-@@ -574,21 +585,21 @@ RsDoGpioIoDescriptor (
+@@ -569,21 +580,21 @@ RsDoGpioIoDescriptor (
  
          case 2: /* Debounce Timeout [WORD] (_DBT) */
  
@@ -1833,7 +1838,7 @@ index 9fe03b7..83fdab9 100644
              RsCreateMultiBitField (InitializerOp, ACPI_RESTAG_IORESTRICTION,
                  CurrentByteOffset + ASL_RESDESC_OFFSET (Gpio.IntFlags), 0, 2);
              break;
-@@ -614,7 +625,7 @@ RsDoGpioIoDescriptor (
+@@ -609,7 +620,7 @@ RsDoGpioIoDescriptor (
  
          case 7: /* Resource Usage (consumer/producer) */
  
@@ -1842,7 +1847,7 @@ index 9fe03b7..83fdab9 100644
              break;
  
          case 8: /* Resource Tag (Descriptor Name) */
-@@ -678,6 +689,11 @@ RsDoGpioIoDescriptor (
+@@ -673,6 +684,11 @@ RsDoGpioIoDescriptor (
          InitializerOp = RsCompleteNodeAndGetNext (InitializerOp);
      }
  
@@ -1851,10 +1856,10 @@ index 9fe03b7..83fdab9 100644
 +    ACPI_MOVE_16_TO_16(&Descriptor->Gpio.DriveStrength, &DriveStrength);
 +    ACPI_MOVE_16_TO_16(&Descriptor->Gpio.Flags, &Flags);
 +
-     MpSaveGpioInfo (Info->MappingOp, Descriptor, PinCount, PinList, ResourceSource);
+     MpSaveGpioInfo (Info->MappingOp, Descriptor,
+         PinCount, PinList, ResourceSource);
      return (Rnode);
- }
-@@ -707,6 +723,9 @@ RsDoI2cSerialBusDescriptor (
+@@ -703,6 +719,9 @@ RsDoI2cSerialBusDescriptor (
      UINT16                  ResSourceLength;
      UINT16                  VendorLength;
      UINT16                  DescriptorSize;
@@ -1864,7 +1869,7 @@ index 9fe03b7..83fdab9 100644
      UINT32                  CurrentByteOffset;
      UINT32                  i;
  
-@@ -756,7 +775,7 @@ RsDoI2cSerialBusDescriptor (
+@@ -752,7 +771,7 @@ RsDoI2cSerialBusDescriptor (
          {
          case 0: /* Slave Address [WORD] (_ADR) */
  
@@ -1873,7 +1878,7 @@ index 9fe03b7..83fdab9 100644
              RsCreateWordField (InitializerOp, ACPI_RESTAG_ADDRESS,
                  CurrentByteOffset + ASL_RESDESC_OFFSET (I2cSerialBus.SlaveAddress));
              break;
-@@ -770,14 +789,14 @@ RsDoI2cSerialBusDescriptor (
+@@ -766,14 +785,14 @@ RsDoI2cSerialBusDescriptor (
  
          case 2: /* Connection Speed [DWORD] (_SPE) */
  
@@ -1890,7 +1895,7 @@ index 9fe03b7..83fdab9 100644
              RsCreateBitField (InitializerOp, ACPI_RESTAG_MODE,
                  CurrentByteOffset + ASL_RESDESC_OFFSET (I2cSerialBus.TypeSpecificFlags), 0);
              break;
-@@ -825,6 +844,10 @@ RsDoI2cSerialBusDescriptor (
+@@ -833,6 +852,10 @@ RsDoI2cSerialBusDescriptor (
          InitializerOp = RsCompleteNodeAndGetNext (InitializerOp);
      }
  
@@ -1901,7 +1906,7 @@ index 9fe03b7..83fdab9 100644
      MpSaveSerialInfo (Info->MappingOp, Descriptor, ResourceSource);
      return (Rnode);
  }
-@@ -854,6 +877,9 @@ RsDoSpiSerialBusDescriptor (
+@@ -862,6 +885,9 @@ RsDoSpiSerialBusDescriptor (
      UINT16                  ResSourceLength;
      UINT16                  VendorLength;
      UINT16                  DescriptorSize;
@@ -1911,7 +1916,7 @@ index 9fe03b7..83fdab9 100644
      UINT32                  CurrentByteOffset;
      UINT32                  i;
  
-@@ -903,21 +929,21 @@ RsDoSpiSerialBusDescriptor (
+@@ -912,21 +938,21 @@ RsDoSpiSerialBusDescriptor (
          {
          case 0: /* Device Selection [WORD] (_ADR) */
  
@@ -1936,7 +1941,7 @@ index 9fe03b7..83fdab9 100644
              RsCreateBitField (InitializerOp, ACPI_RESTAG_MODE,
                  CurrentByteOffset + ASL_RESDESC_OFFSET (SpiSerialBus.TypeSpecificFlags), 0);
              break;
-@@ -938,7 +964,7 @@ RsDoSpiSerialBusDescriptor (
+@@ -947,7 +973,7 @@ RsDoSpiSerialBusDescriptor (
  
          case 5: /* Connection Speed [DWORD] (_SPE) */
  
@@ -1945,7 +1950,7 @@ index 9fe03b7..83fdab9 100644
              RsCreateDwordField (InitializerOp, ACPI_RESTAG_SPEED,
                  CurrentByteOffset + ASL_RESDESC_OFFSET (SpiSerialBus.ConnectionSpeed));
              break;
-@@ -1000,6 +1026,10 @@ RsDoSpiSerialBusDescriptor (
+@@ -1021,6 +1047,10 @@ RsDoSpiSerialBusDescriptor (
          InitializerOp = RsCompleteNodeAndGetNext (InitializerOp);
      }
  
@@ -1956,7 +1961,7 @@ index 9fe03b7..83fdab9 100644
      MpSaveSerialInfo (Info->MappingOp, Descriptor, ResourceSource);
      return (Rnode);
  }
-@@ -1029,6 +1059,10 @@ RsDoUartSerialBusDescriptor (
+@@ -1050,6 +1080,10 @@ RsDoUartSerialBusDescriptor (
      UINT16                  ResSourceLength;
      UINT16                  VendorLength;
      UINT16                  DescriptorSize;
@@ -1967,7 +1972,7 @@ index 9fe03b7..83fdab9 100644
      UINT32                  CurrentByteOffset;
      UINT32                  i;
  
-@@ -1078,21 +1112,21 @@ RsDoUartSerialBusDescriptor (
+@@ -1099,21 +1133,21 @@ RsDoUartSerialBusDescriptor (
          {
          case 0: /* Connection Speed (Baud Rate) [DWORD] (_SPE) */
  
@@ -1992,7 +1997,7 @@ index 9fe03b7..83fdab9 100644
              RsCreateMultiBitField (InitializerOp, ACPI_RESTAG_STOPBITS,
                  CurrentByteOffset + ASL_RESDESC_OFFSET (UartSerialBus.TypeSpecificFlags), 2, 2);
              break;
-@@ -1106,7 +1140,7 @@ RsDoUartSerialBusDescriptor (
+@@ -1127,7 +1161,7 @@ RsDoUartSerialBusDescriptor (
  
          case 4: /* Endianness [Flag] (_END) */
  
@@ -2001,7 +2006,7 @@ index 9fe03b7..83fdab9 100644
              RsCreateBitField (InitializerOp, ACPI_RESTAG_ENDIANNESS,
                  CurrentByteOffset + ASL_RESDESC_OFFSET (UartSerialBus.TypeSpecificFlags), 7);
              break;
-@@ -1120,21 +1154,21 @@ RsDoUartSerialBusDescriptor (
+@@ -1141,21 +1175,21 @@ RsDoUartSerialBusDescriptor (
  
          case 6: /* Flow Control [Flags] (_FLC) */
  
@@ -2026,7 +2031,7 @@ index 9fe03b7..83fdab9 100644
              RsCreateWordField (InitializerOp, ACPI_RESTAG_LENGTH_TX,
                  CurrentByteOffset + ASL_RESDESC_OFFSET (UartSerialBus.TxFifoSize));
              break;
-@@ -1192,6 +1226,11 @@ RsDoUartSerialBusDescriptor (
+@@ -1225,6 +1259,11 @@ RsDoUartSerialBusDescriptor (
          InitializerOp = RsCompleteNodeAndGetNext (InitializerOp);
      }
  
@@ -2039,7 +2044,7 @@ index 9fe03b7..83fdab9 100644
      return (Rnode);
  }
 diff --git a/source/compiler/aslrestype2w.c b/source/compiler/aslrestype2w.c
-index 3b4cc10..851a590 100644
+index 0b88c70..a971d5a 100644
 --- a/source/compiler/aslrestype2w.c
 +++ b/source/compiler/aslrestype2w.c
 @@ -81,6 +81,12 @@ RsDoWordIoDescriptor (
@@ -2386,7 +2391,7 @@ index 3b4cc10..851a590 100644
          OptionIndex + StringLength;
      return (Rnode);
 diff --git a/source/include/acmacros.h b/source/include/acmacros.h
-index 35d53f6..83ef6fd 100644
+index 21256cb..3649ff0 100644
 --- a/source/include/acmacros.h
 +++ b/source/include/acmacros.h
 @@ -100,7 +100,8 @@
@@ -2427,10 +2432,10 @@ index 35d53f6..83ef6fd 100644
  #define ACPI_MOVE_32_TO_64(d, s)        *(UINT64 *)(void *)(d) = *(UINT32 *)(void *)(s)
  
 diff --git a/source/include/platform/aclinux.h b/source/include/platform/aclinux.h
-index 3a91691..aa89499 100644
+index bd45cdb..3eeb572 100644
 --- a/source/include/platform/aclinux.h
 +++ b/source/include/platform/aclinux.h
-@@ -167,6 +167,7 @@
+@@ -178,6 +178,7 @@
  #include <stdlib.h>
  #include <ctype.h>
  #include <unistd.h>
@@ -2438,7 +2443,7 @@ index 3a91691..aa89499 100644
  
  /* Define/disable kernel-specific declarators */
  
-@@ -179,8 +180,7 @@
+@@ -190,8 +191,7 @@
  #define ACPI_FLUSH_CPU_CACHE()
  #define ACPI_CAST_PTHREAD_T(Pthread) ((ACPI_THREAD_ID) (Pthread))
  
@@ -2448,7 +2453,7 @@ index 3a91691..aa89499 100644
  #define ACPI_MACHINE_WIDTH          64
  #define COMPILER_DEPENDENT_INT64    long
  #define COMPILER_DEPENDENT_UINT64   unsigned long
-@@ -191,6 +191,10 @@
+@@ -202,6 +202,10 @@
  #define ACPI_USE_NATIVE_DIVIDE
  #endif
  
