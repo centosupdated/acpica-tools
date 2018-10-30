@@ -1,6 +1,6 @@
 Name:           acpica-tools
 Version:        20160527
-Release:        1%{?dist}
+Release:        3%{?dist}
 Summary:        ACPICA tools for the development and debug of ACPI tables
 
 Group:          Development/Languages
@@ -29,6 +29,7 @@ Patch2:         name-miscompare.patch
 Patch3:         asllookup-miscompare.patch
 Patch4:         re-enable-big-endian.patch
 Patch5:         DSDT-too-long.patch
+Patch6:		add-nfit-subtable7.patch
 
 BuildRequires:  bison patchutils flex
 
@@ -84,6 +85,7 @@ gzip -dc %{SOURCE1} | tar -x --strip-components=1 -f -
 %patch3 -p1 -b .asllookup-miscompare
 %patch4 -p1 -b .re-enable-big-endian
 %patch5 -p1 -b .DSDT-too-long
+%patch6 -p1 -b .add-nfit-subtable7
 
 cp -p %{SOURCE2} README
 cp -p %{SOURCE3} iasl.1
@@ -177,12 +179,20 @@ fi
 
 
 %changelog
+* Tue Jul 24 2018 Al Stone <ahs3@redhat.com> - 20160527-3
+- Added in support for NFIT subtable type 7 with an additional patch.
+  Resolves: #1600053.
+
+* Thu Jul 12 2018 Al Stone <ahs3@redhat.com> - 20160527-2
+- Corrected the use of percent signs in the change log and made sure
+  they are all properly escaped.  Resolves: #1425899.
+
 * Tue Jun 14 2016 Dean Nelson <dnelson@redhat.com> - 20160527-1
 - Update to the latest upstream version of acpica as requested by RHBZ 1278038.
 - Refresh existing patches and add/delete ones to enable a clean build.
 
 * Wed Jul 15 2015 Dean Nelson <dnelson@redhat.com> - 20150619-3
-- Remove acpitests-unix-%{version} directory from the build because it was a
+- Remove acpitests-unix-%%{version} directory from the build because it was a
   mistake that it was present and it complicated the fixing of the file
   permissions done related to RHBZ 1211328's requested rebase.
 
