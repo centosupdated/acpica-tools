@@ -1,0 +1,27 @@
+Re-enable use of these tools on big-endian machines.
+
+Al Stone <ahs3@redhat.com>
+
+diff --git a/source/compiler/aslmain.c b/source/compiler/aslmain.c
+index 064e790..c4cd451 100644
+--- a/source/compiler/aslmain.c
++++ b/source/compiler/aslmain.c
+@@ -318,18 +318,6 @@ main (
+     int                     ReturnStatus = 0;
+ 
+ 
+-    /*
+-     * Big-endian machines are not currently supported. ACPI tables must
+-     * be little-endian, and support for big-endian machines needs to
+-     * be implemented.
+-     */
+-    if (UtIsBigEndianMachine ())
+-    {
+-        fprintf (stderr,
+-            "iASL is not currently supported on big-endian machines.\n");
+-        return (-1);
+-    }
+-
+     AcpiOsInitialize ();
+     ACPI_DEBUG_INITIALIZE (); /* For debug version only */
+ 
