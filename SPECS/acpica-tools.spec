@@ -1,6 +1,6 @@
 Name:           acpica-tools
 Version:        20210604
-Release:        3%{?dist}
+Release:        5%{?dist}
 Summary:        ACPICA tools for the development and debug of ACPI tables
 
 License:        GPLv2
@@ -70,6 +70,9 @@ Patch42:	0043-Support-DSDT-SSDT-in-a-big-endian-world.patch
 Patch43:	0044-Initial-support-for-WPBT-in-big-endian-needs-more.patch
 Patch44:	0045-CSRT-fixed-use-of-optional-ResourceInfo.patch
 Patch45:	0046-Support-PHAT-in-a-big-endian-world.patch
+Patch46:	0047-Support-PRMT-in-a-big-endian-world.patch
+Patch47:	0048-Support-RGRT-in-a-big-endian-world.patch
+Patch48:	0049-Support-SVKL-in-a-big-endian-world.patch
 
 # other miscellaneous patches
 Patch100:	unaligned.patch
@@ -90,6 +93,11 @@ Patch114:	armv7-str-fixes.patch
 Patch115:	dbtest.patch
 Patch116:	ull-32bit.patch
 Patch117:	wpbt-unicode.patch
+Patch118:	CEDT-support_08.patch
+Patch119:	CEDT-support_09.patch
+Patch120:	CEDT-support_10.patch
+Patch121:	CEDT-support_11.patch
+Patch122:	0050-Support-CEDT-in-a-big-endian-world.patch
 
 BuildRequires: make
 BuildRequires:  bison patchutils flex gcc
@@ -255,6 +263,17 @@ fi
 
 
 %changelog
+* Thu Oct 06 2022 Dean Nelson <dnelson@redhat.com> - 20210604-5
+- Backport 19b11f91660b ("Add the subtable CFMWS to the CEDT table").
+- Backport d9798f5275bb ("Fix Compile issue with CEDT and add template").
+- Backport 0914618b553d ("Automated cleanup; No functional changes").
+- Backport 7021087eedb0 ("Remove a duplicate of ACPI_SIG_CEDT").
+- Add in big-endian patch for CEDT tble.
+
+* Mon Oct 03 2022 Dean Nelson <dnelson@redhat.com> - 20210604-4
+- Add in big-endian patches for PRMT, RGRT and SVKL tables.
+- Fix big-endian related prmt.asl compiler errors.
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 20210604-3
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
