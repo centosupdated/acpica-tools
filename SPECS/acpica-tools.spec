@@ -1,6 +1,6 @@
 Name:           acpica-tools
 Version:        20180629
-Release:        3%{?dist}
+Release:        5%{?dist}
 Summary:        ACPICA tools for the development and debug of ACPI tables
 
 Group:          Development/Languages
@@ -42,8 +42,19 @@ Patch13:        cve-2017-13693.patch
 Patch14:        cve-2017-13694.patch
 Patch15:        cve-2017-13695.patch
 Patch16:        str-trunc-warn.patch
-Patch17:	ptr-cast.patch
-Patch18:	aslcodegen.patch
+Patch17:        ptr-cast.patch
+Patch18:        aslcodegen.patch
+Patch19:        CEDT-support_01.patch
+Patch20:        CEDT-support_02.patch
+Patch21:        CEDT-support_03.patch
+Patch22:        CEDT-support_04.patch
+Patch23:        CEDT-support_05.patch
+Patch24:        CEDT-support_06.patch
+Patch25:        CEDT-support_07.patch
+Patch26:        CEDT-support_08.patch
+Patch27:        CEDT-support_09.patch
+Patch28:        CEDT-support_10.patch
+Patch29:        CEDT-support_11.patch
 
 BuildRequires:  bison patchutils flex gcc
 
@@ -93,25 +104,7 @@ This version of the tools is being released under GPLv2 license.
 %setup -q -n acpica-unix2-%{version}
 gzip -dc %{SOURCE1} | tar -x --strip-components=1 -f -
 
-%patch0 -p1 -b .big-endian
-%patch1 -p1 -b .unaligned
-%patch2 -p1 -b .OPT_LDFLAGS
-%patch3 -p1 -b .int-format
-%patch4 -p1 -b .f23-harden
-%patch5 -p1 -b .template
-%patch6 -p1 -b .free
-%patch7 -p1 -b .ppc64le
-%patch8 -p1 -b .arm7hl
-%patch9 -p1 -b .big-endian-v2
-%patch10 -p1 -b .simple-64bit
-%patch11 -p1 -b .be-tpm2
-%patch12 -p1 -b .mips-be-fix
-%patch13 -p1 -b .cve-2017-13693
-%patch14 -p1 -b .cve-2017-13694
-%patch15 -p1 -b .cve-2017-13695
-%patch16 -p1 -b .str-trunc-warn
-%patch17 -p1 -b .ptr-cast
-%patch18 -p1 -b .aslcodegen
+%autopatch -p1
 
 cp -p %{SOURCE2} README.Fedora
 cp -p %{SOURCE3} iasl.1
@@ -240,6 +233,24 @@ fi
 
 
 %changelog
+* Thu Oct 06 2022 Dean Nelson <dnelson@redhat.com> - 20180629-5
+- Switch to using '%%autopatch -p1' and eliminate long list of '%%patch<N> -p1 -b <name>'.
+- Backport 0b03aa8ebd7a ("CXL 2.0: CEDT: Add new CEDT table").
+- Backport b980be9b7fd3 ("CXL 2.0: CEDT: Add table and subtable dumping").
+- Backport 187e2f286f50 ("CXL 2.0: CEDT: Add template").
+- Backport 1e6dded267b1 ("iASL/TableCompiler: Add compilation support for CEDT table.").
+- Backport 5ace82441a34 ("Add defines for the CXL Host Bridge Structure (CHBS)").
+- Backport 699fc72e5693 ("Add the CFMWS structure definition to the CEDT table").
+- Backport ec39d05939c7 ("Disassembler: add missing strings to decode subtable types").
+- Backport 19b11f91660b ("Add the subtable CFMWS to the CEDT table").
+- Backport d9798f5275bb ("Fix Compile issue with CEDT and add template").
+- Backport 0914618b553d ("Automated cleanup; No functional changes").
+- Backport 7021087eedb0 ("Remove a duplicate of ACPI_SIG_CEDT").
+
+* Mon Aug 19 2019 Al Stone <ahs3@redhat.com> - 20180629-4
+- Add in OSCI testing to the build
+- Resolves: rhbz#1682381
+
 * Wed Aug 8 2018 Al Stone <ahs3@redhat.com> - 20180629-3
 - Add in man page for acpiexamples.  So that the man page makes some sense,
   also copy the source code used for acpiexamples to the doc directory for
